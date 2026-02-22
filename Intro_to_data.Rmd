@@ -1,0 +1,120 @@
+---
+title: "Intro to data"
+author: "Muhammad Ahmad"
+date: "`r Sys.Date()`"
+output: openintro::lab_report
+---
+
+```{r load-packages, message=FALSE}
+library(tidyverse)
+library(openintro)
+```
+
+```{r}
+names(nycflights)
+```
+### Exercise 1
+
+Here are three bar graphs that show departure delays. The three graphs are set at different widths the graph with the width of 150 shows the least amount of detail grouping a lot of 
+```{r}
+ggplot(data = nycflights, aes(x = dep_delay)) +
+  geom_histogram()
+```
+```{r}
+ggplot(data = nycflights, aes(x = dep_delay)) +
+  geom_histogram(binwidth = 15)
+```
+
+```{r code-chunk-label}
+ggplot(data = nycflights, aes(x = dep_delay)) +
+  geom_histogram(binwidth = 150)
+```
+
+### Exercise 2
+
+```{r}
+sfo_feb_flights <- nycflights %>%
+  filter(dest == "SFO", month == 2)
+sfo_feb_flights
+```
+...
+There are 68 rows meaning there are 68 flights meeting the criteria. 
+
+### Excercise 3 
+
+```{r}
+ggplot(data = sfo_feb_flights, aes(x = arr_delay)) +
+  geom_histogram(color = "black", fill = "blue", bins = 60)
+```
+```{r}
+sfo_feb_flights %>%
+  summarise(mean_ad   = mean(arr_delay), 
+            median_ad = median(arr_delay), 
+            variance  = var(arr_delay),
+            iqr_ad    = IQR(arr_delay),
+            sd_ad     = sd(arr_delay))
+```
+I do not think that mean is a useful as median is here due to the outliers all the way at the end of the graph. 
+### Excercise 4
+
+```{r}
+sfo_feb_flights %>% 
+  group_by(carrier) %>% 
+  summarise(median_ar = median(arr_delay), iqr_ar = IQR(arr_delay), n_flights = n())
+```
+Carrier UA has the most variable arrival delays. 
+### Excersie 5 
+
+```{r}
+nycflights %>%
+  group_by(month) %>%
+  summarise(mean_dd = mean(dep_delay), median_dd = median(dep_delay)) %>%
+  arrange(desc(mean_dd))
+```
+The 9th month of the year September has the lowest departure delay for both median and mean. September is the best in both cases since the average mean of departure delays is 6 and the median is -3 meaning that flights tend to leave early. 
+
+
+
+### Excersie 6 
+
+```{r}
+nycflights <- nycflights %>%
+  mutate(dep_type = ifelse(dep_delay < 5, "on time", "delayed"))
+```
+
+```{r} 
+nycflights %>%
+  group_by(origin) %>%
+  summarise(ot_dep_rate = sum(dep_type == "on time") / n()) %>%
+  arrange(desc(ot_dep_rate))
+```
+
+Based on the departure rate alone LGA is the best airport to fly out of. 
+
+### Excersie 7 
+
+```{r}
+nycFlights <- nycflights %>% 
+  mutate(avg_speed = distance/(air_time/60))
+nycFlights
+```
+
+
+
+### Excersie 8 
+
+```{r}
+ggplot(data = nycFlights, aes(x= avg_speed, y = distance))+
+  geom_point(color = "steel blue", alpha = 0.5)
+```
+I would say the relation almost follows the pattern of an exponentiation graph. Speed gets higher as distance also gets higher. The base speed is usually always high and as distance becomes higher so does the average speed.
+```{r}
+flights_filtered <- nycFlights %>%
+  filter(carrier %in% c("AA", "DL", "UA"))
+
+ggplot(data = flights_filtered, aes(x = dep_delay, y = arr_delay, color = carrier)) +
+  geom_point(alpha = 1) +
+  labs(x = "dep_delay", y = "arr_delay") +
+  theme_gray()
+```
+Based on the graph a roughly a 30 minute departure delay will still let you get your destination on time.
